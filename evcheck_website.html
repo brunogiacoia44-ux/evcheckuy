@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>EVCheck UY – Diagnóstico de Baterías</title>
+<style>
+:root{--c:#00D4FF;--c3:#7B2FFF;--bg:#07090F;--bg2:#0B0F1A;--bg3:#0F1525;--txt:#F0F6FF;--muted:#6B8299;--border:rgba(0,212,255,0.18);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 5%;backdrop-filter:blur(24px);background:rgba(7,9,15,0.85);border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-text{font-size:1.3rem;font-weight:800;letter-spacing:1.5px;}.ev{color:var(--c);}.ck{color:#fff;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .2s;}
+.nav-links a:hover{color:var(--c);}
+.nav-btn{background:linear-gradient(135deg,var(--c),var(--c3));color:#fff;border:none;padding:.6rem 1.5rem;border-radius:50px;font-weight:700;font-size:.88rem;cursor:pointer;transition:opacity .2s;}
+.nav-btn:hover{opacity:.85;}
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8rem 5% 5rem;}
+.hero-img{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=1600&auto=format&fit=crop');background-size:cover;background-position:center;filter:brightness(.3) saturate(1.3);}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(7,9,15,.9) 0%,rgba(0,50,80,.35) 60%,rgba(123,47,255,.12) 100%);}
+.hero-glow{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(0,212,255,.1) 0%,transparent 70%);pointer-events:none;}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:820px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);padding:.45rem 1.2rem;border-radius:50px;margin-bottom:2rem;font-size:.78rem;color:var(--c);letter-spacing:1px;font-weight:700;}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;line-height:1.08;margin-bottom:1.5rem;letter-spacing:-2px;}
+.glow{color:var(--c);text-shadow:0 0 40px rgba(0,212,255,.5);}
+.hero p{font-size:1.15rem;color:rgba(240,246,255,.72);max-width:580px;margin:0 auto 2.5rem;line-height:1.75;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-grad{background:linear-gradient(135deg,var(--c),var(--c3));color:#fff;font-weight:700;padding:.9rem 2.2rem;border-radius:50px;border:none;cursor:pointer;font-size:1rem;transition:opacity .2s,transform .2s;text-decoration:none;display:inline-block;}
+.btn-grad:hover{opacity:.88;transform:translateY(-2px);}
+.btn-out{background:transparent;color:var(--txt);font-weight:600;padding:.9rem 2.2rem;border-radius:50px;border:1px solid rgba(255,255,255,.18);cursor:pointer;font-size:1rem;transition:border-color .2s,transform .2s;text-decoration:none;display:inline-block;}
+.btn-out:hover{border-color:var(--c);color:var(--c);transform:translateY(-2px);}
+.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.stat-item{padding:2.5rem 1rem;text-align:center;border-right:1px solid var(--border);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-size:2.6rem;font-weight:900;background:linear-gradient(135deg,var(--c),var(--c3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.stat-label{font-size:.82rem;color:var(--muted);margin-top:.4rem;letter-spacing:.5px;}
+section{padding:5.5rem 5%;}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:2.5px;color:var(--c);text-transform:uppercase;margin-bottom:.9rem;}
+.sec-title{font-size:clamp(1.9rem,3.8vw,2.7rem);font-weight:900;line-height:1.15;margin-bottom:.8rem;letter-spacing:-1px;}
+.sec-sub{color:var(--muted);font-size:1rem;line-height:1.75;max-width:520px;}
+.services{background:var(--bg2);}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.4rem;margin-top:3rem;}
+.svc-card{border-radius:16px;overflow:hidden;transition:transform .3s;cursor:pointer;}
+.svc-card:hover{transform:translateY(-6px);}
+.svc-photo{width:100%;height:160px;object-fit:cover;display:block;filter:brightness(.55) saturate(1.3);transition:filter .3s;}
+.svc-card:hover .svc-photo{filter:brightness(.4) saturate(1.6);}
+.svc-body{background:var(--bg3);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px;padding:1.3rem;}
+.accent-line{height:2px;border-radius:2px;margin-bottom:.8rem;}
+.al1{background:linear-gradient(90deg,var(--c),#00A8CC);}
+.al2{background:linear-gradient(90deg,var(--c3),#9B59B6);}
+.al3{background:linear-gradient(90deg,#00D48A,#00A86B);}
+.al4{background:linear-gradient(90deg,#FFB400,#FF8C00);}
+.al5{background:linear-gradient(90deg,#FF6B6B,#FF4444);}
+.svc-ic{width:34px;height:34px;background:rgba(0,212,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.8rem;}
+.svc-ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;}
+.svc-card h3{font-size:.92rem;font-weight:700;margin-bottom:.4rem;}
+.svc-card p{font-size:.81rem;color:var(--muted);line-height:1.6;}
+/* TOOLS */
+.tools-sec{background:var(--bg3);}
+.tools-wrap{margin-top:2.5rem;}
+.tabs-row{display:flex;gap:.6rem;margin-bottom:2rem;flex-wrap:wrap;}
+.tab-btn{background:var(--bg2);border:1px solid var(--border);color:var(--muted);padding:.6rem 1.25rem;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .25s;white-space:nowrap;}
+.tab-btn.active{background:rgba(0,212,255,.1);border-color:var(--c);color:var(--txt);}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;}
+.t-panel{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:1.9rem;}
+.t-panel h3{font-size:1rem;font-weight:700;color:var(--c);margin-bottom:.5rem;}
+.t-desc{font-size:.82rem;color:var(--muted);margin-bottom:1.4rem;line-height:1.6;}
+.fg{margin-bottom:1.15rem;}
+.fg label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.4px;font-weight:600;}
+select{width:100%;background:var(--bg3);color:var(--txt);border:1px solid var(--border);border-radius:9px;padding:.58rem .9rem;font-size:.88rem;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;}
+select:focus{border-color:var(--c);}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--c) var(--pct,30%),rgba(255,255,255,.1) var(--pct,30%));}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 8px rgba(0,212,255,.5);}
+.range-row{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.3rem;}
+.t-result{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:1.9rem;}
+.t-empty{text-align:center;padding:2rem 0;}
+.t-empty .t-emoji{font-size:2.8rem;margin-bottom:.6rem;}
+.t-empty p{font-size:.84rem;color:var(--muted);}
+.bar-bg{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-top:.3rem;}
+.bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.bc{background:linear-gradient(90deg,#00D48A,#00A86B);}
+.bm{background:linear-gradient(90deg,#FFB400,#FF8C00);}
+.bh{background:linear-gradient(90deg,#FF4444,#CC0000);}
+.bp{background:linear-gradient(90deg,var(--c3),#5B21B6);}
+.result-msg{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);border-radius:12px;padding:.9rem 1.1rem;font-size:.84rem;line-height:1.65;color:rgba(240,246,255,.85);margin-bottom:1rem;}
+.t-cta{background:linear-gradient(135deg,var(--c),var(--c3));color:#fff;border:none;width:100%;padding:.8rem;border-radius:50px;font-weight:700;font-size:.86rem;cursor:pointer;transition:opacity .2s;margin-top:.5rem;}
+.t-cta:hover{opacity:.87;}
+.risk-big{font-size:1.9rem;font-weight:900;background:linear-gradient(135deg,#FF4444,#FF8C00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.2rem;}
+.bar-label{font-size:.74rem;color:var(--muted);display:flex;justify-content:space-between;margin-top:.85rem;margin-bottom:.3rem;}
+.quiz-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2.2rem;max-width:600px;margin:0 auto;}
+.q-prog-label{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-bottom:.45rem;}
+.q-text{font-size:1.05rem;font-weight:700;margin:1.4rem 0 1.2rem;line-height:1.45;}
+.q-opts{display:flex;flex-direction:column;gap:.7rem;}
+.q-opt{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;cursor:pointer;transition:all .2s;text-align:left;color:var(--txt);width:100%;}
+.q-opt:hover{border-color:var(--c);background:rgba(0,212,255,.06);}
+.q-opt.picked{border-color:var(--c);background:rgba(0,212,255,.1);color:var(--c);font-weight:600;}
+.quiz-result{display:none;text-align:center;padding:.5rem 0;}
+.qr-icon{font-size:3.2rem;margin-bottom:.8rem;}
+.qr-level{font-size:1.45rem;font-weight:900;margin-bottom:.5rem;}
+.qr-sub{color:var(--muted);font-size:.9rem;margin-bottom:1.4rem;line-height:1.65;max-width:400px;margin-left:auto;margin-right:auto;}
+.chart-legend{display:flex;gap:1.2rem;font-size:.75rem;font-weight:600;margin-bottom:.5rem;}
+.val-prices{display:flex;justify-content:space-between;margin-bottom:1rem;}
+.vp-item label{font-size:.7rem;color:var(--muted);display:block;margin-bottom:.2rem;}
+.vp-num{font-size:1.45rem;font-weight:900;}
+.vp-good{color:#00D48A;}.vp-bad{color:#FF4444;}
+.val-note{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:.8rem 1rem;font-size:.8rem;color:var(--c);font-weight:600;margin-top:.9rem;}
+.photo-strip{display:grid;grid-template-columns:repeat(3,1fr);height:280px;}
+.strip-photo{overflow:hidden;position:relative;cursor:pointer;}
+.strip-photo img{width:100%;height:100%;object-fit:cover;filter:brightness(.52) saturate(1.4);transition:filter .4s,transform .4s;}
+.strip-photo:hover img{filter:brightness(.38) saturate(1.6);transform:scale(1.05);}
+.strip-label{position:absolute;bottom:1.1rem;left:1.1rem;font-size:.76rem;font-weight:700;letter-spacing:1px;color:var(--c);text-transform:uppercase;}
+.care{background:var(--bg2);}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:1.4rem;margin-top:3rem;}
+.tip-card{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:1.65rem;display:flex;gap:1.1rem;transition:border-color .3s,transform .3s;}
+.tip-card:hover{border-color:rgba(0,212,255,.4);transform:translateY(-4px);}
+.tip-icon{width:46px;height:46px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.tip-body h3{font-size:.93rem;font-weight:700;margin-bottom:.45rem;}
+.tip-body p{font-size:.82rem;color:var(--muted);line-height:1.65;}
+.i1{background:rgba(0,212,255,.1);}.i2{background:rgba(123,47,255,.1);}.i3{background:rgba(0,212,138,.1);}
+.i4{background:rgba(255,180,0,.1);}.i5{background:rgba(255,80,80,.1);}.i6{background:rgba(0,180,255,.1);}
+.process{background:var(--bg3);}
+.steps{display:flex;flex-direction:column;gap:2rem;max-width:560px;}
+.step{display:flex;gap:1.4rem;align-items:flex-start;}
+.step-num{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--c),var(--c3));display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;flex-shrink:0;color:#fff;box-shadow:0 0 20px rgba(0,212,255,.3);}
+.step-body h3{font-size:.98rem;font-weight:700;margin-bottom:.4rem;}
+.step-body p{font-size:.87rem;color:var(--muted);line-height:1.65;}
+.cta{position:relative;overflow:hidden;text-align:center;}
+.cta-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=1600&auto=format&fit=crop');background-size:cover;background-position:center;filter:brightness(.18) saturate(1.5);}
+.cta-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,50,80,.92),rgba(30,0,80,.82));}
+.cta-content{position:relative;z-index:1;padding:6rem 5%;}
+.cta-content h2{font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:1rem;letter-spacing:-1px;}
+.cta-content p{color:rgba(240,246,255,.68);margin-bottom:2.5rem;font-size:1.05rem;}
+footer{background:var(--bg);border-top:1px solid var(--border);padding:2.8rem 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;}
+.ft-info{color:var(--muted);font-size:.82rem;line-height:1.75;}
+.ft-links{display:flex;gap:1.5rem;}
+.ft-links a{color:var(--muted);font-size:.82rem;text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--c);}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">
+    <svg width="24" height="24" viewBox="0 0 28 28"><polygon points="16,2 8,15 13,15 12,26 20,13 15,13" fill="#00D4FF"/></svg>
+    <span class="logo-text"><span class="ev">EV</span><span class="ck">CHECK</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#herramientas">Herramientas</a></li>
+    <li><a href="#cuidados">Cuidados</a></li>
+    <li><a href="#proceso">Proceso</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.querySelector('.cta').scrollIntoView({behavior:'smooth'})">Agendar diagnóstico</button>
+</nav>
+
+<div class="hero">
+  <div class="hero-img"></div>
+  <div class="hero-ov"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="12" height="12" viewBox="0 0 28 28"><polygon points="16,2 8,15 13,15 12,26 20,13 15,13" fill="#00D4FF"/></svg>
+      Uruguay · Diagnóstico certificado para EVs
+    </div>
+    <h1>Tu batería habla.<br><span class="glow">Nosotros la entendemos.</span></h1>
+    <p>Diagnóstico profesional de baterías para autos eléctricos e híbridos. Antes de comprar, antes de vender — o simplemente para proteger tu inversión.</p>
+    <div class="hero-btns">
+      <a href="#herramientas" class="btn-grad">Herramientas gratuitas</a>
+      <a href="#proceso" class="btn-out">¿Cómo funciona?</a>
+    </div>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stat-item reveal"><div class="stat-num" data-target="54" data-suffix="+">0</div><div class="stat-label">Diagnósticos realizados</div></div>
+  <div class="stat-item reveal" style="transition-delay:.1s"><div class="stat-num" data-target="98" data-suffix="%">0</div><div class="stat-label">Clientes satisfechos</div></div>
+  <div class="stat-item reveal" style="transition-delay:.2s"><div class="stat-num" data-target="95" data-suffix="%">0</div><div class="stat-label">Del mercado EV cubierto</div></div>
+</div>
+
+<!-- SERVICIOS -->
+<section class="services" id="servicios">
+  <div class="reveal">
+    <div class="tag">Servicios</div>
+    <h2 class="sec-title">Diagnóstico completo: batería,<br>carrocería y mucho más</h2>
+    <p class="sec-sub">No solo miramos la batería. Hacemos una revisión integral del vehículo para que sepas exactamente lo que estás comprando o vendiendo.</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card reveal">
+      <!-- Reemplazar src con tu foto real -->
+      <img class="svc-photo" src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=600&auto=format&fit=crop" alt="SOH">
+      <div class="svc-body">
+        <div class="accent-line al1"></div>
+        <div class="svc-ic"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h3>Estado de Salud (SOH)</h3>
+        <p>Medición exacta de la capacidad restante de la batería respecto al estado original de fábrica.</p>
+      </div>
+    </div>
+    <div class="svc-card reveal" style="transition-delay:.08s">
+      <img class="svc-photo" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=600&auto=format&fit=crop" alt="Degradacion">
+      <div class="svc-body">
+        <div class="accent-line al2"></div>
+        <div class="svc-ic"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <h3>Análisis de degradación</h3>
+        <p>Proyectamos la autonomía a 2, 5 y 10 años con tu patrón de uso, temperatura y hábitos de carga.</p>
+      </div>
+    </div>
+    <div class="svc-card reveal" style="transition-delay:.16s">
+      <img class="svc-photo" src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=600&auto=format&fit=crop" alt="Historial">
+      <div class="svc-body">
+        <div class="accent-line al3"></div>
+        <div class="svc-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3>Historial y anomalías</h3>
+        <p>Ciclos de carga, eventos, errores y anomalías ocultas que el vendedor quizás no sabe o no dice.</p>
+      </div>
+    </div>
+    <div class="svc-card reveal" style="transition-delay:.24s">
+      <img class="svc-photo" src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?q=80&w=600&auto=format&fit=crop" alt="Inspeccion estructural">
+      <div class="svc-body">
+        <div class="accent-line al5"></div>
+        <div class="svc-ic"><svg viewBox="0 0 24 24" style="stroke:#FF6B6B"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h3>Inspección estructural</h3>
+        <p>Verificamos carrocería, pintura (espesor), historial de choques, reparaciones, suspensión y estado de neumáticos.</p>
+      </div>
+    </div>
+    <div class="svc-card reveal" style="transition-delay:.32s">
+      <img class="svc-photo" src="https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=600&auto=format&fit=crop" alt="Informe compraventa">
+      <div class="svc-body">
+        <div class="accent-line al4"></div>
+        <div class="svc-ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>Informe para compraventa</h3>
+        <p>Documento técnico en PDF con todos los datos. Negociá con información real y evitá sorpresas costosas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HERRAMIENTAS -->
+<section class="tools-sec" id="herramientas">
+  <div class="reveal">
+    <div class="tag">Herramientas gratuitas</div>
+    <h2 class="sec-title">¿Sabés realmente en qué<br>estado está tu batería?</h2>
+    <p class="sec-sub">Tres herramientas para entender el riesgo real. El número exacto solo lo da un diagnóstico profesional.</p>
+  </div>
+  <div class="tools-wrap reveal">
+    <div class="tabs-row">
+      <button class="tab-btn active" onclick="switchTab(0)">💸 Riesgo económico</button>
+      <button class="tab-btn" onclick="switchTab(1)">❓ ¿Necesito diagnóstico?</button>
+      <button class="tab-btn" onclick="switchTab(2)">📉 Pérdida de valor</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div class="tab-panel active" id="tab0">
+      <div class="two-col">
+        <div class="t-panel">
+          <h3>💸 Calculá tu riesgo económico</h3>
+          <p class="t-desc">¿Cuánto dinero podrías estar perdiendo si la batería tiene degradación oculta?</p>
+          <div class="fg">
+            <label>Precio del vehículo — <span id="price-lbl">$15.000 USD</span></label>
+            <input type="range" id="price-sl" min="3000" max="80000" value="15000" step="500">
+            <div class="range-row"><span>$3.000</span><span>$80.000</span></div>
+          </div>
+          <div class="fg">
+            <label>Antigüedad del auto</label>
+            <select id="risk-age">
+              <option value="1">1–2 años</option>
+              <option value="3" selected>3–5 años</option>
+              <option value="6">6–8 años</option>
+              <option value="9">9 años o más</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Kilómetros recorridos</label>
+            <select id="risk-km">
+              <option value="low">Menos de 50.000 km</option>
+              <option value="mid" selected>50.000 – 120.000 km</option>
+              <option value="high">Más de 120.000 km</option>
+            </select>
+          </div>
+          <button class="t-cta" onclick="calcRisk()">Calcular riesgo ⚡</button>
+        </div>
+        <div class="t-result" id="risk-out">
+          <div class="t-empty"><div class="t-emoji">💸</div><p>Completá los datos y calculá tu riesgo</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div class="tab-panel" id="tab1">
+      <div class="quiz-wrap">
+        <div id="quiz-main">
+          <div class="q-prog-label"><span id="q-step">Pregunta 1 de 5</span></div>
+          <div class="bar-bg"><div class="bar-fill bc" id="q-bar" style="width:20%"></div></div>
+          <div class="q-text" id="q-text"></div>
+          <div class="q-opts" id="q-opts"></div>
+        </div>
+        <div class="quiz-result" id="quiz-result">
+          <div class="qr-icon" id="qr-icon"></div>
+          <div class="qr-level" id="qr-level"></div>
+          <div class="qr-sub" id="qr-sub"></div>
+          <div class="result-msg" id="qr-msg"></div>
+          <button class="t-cta" onclick="document.querySelector('.cta').scrollIntoView({behavior:'smooth'})">Agendar mi diagnóstico ahora</button>
+          <br><button onclick="resetQuiz()" style="background:none;border:none;color:var(--muted);font-size:.8rem;margin-top:.9rem;cursor:pointer;text-decoration:underline">Volver a hacer el quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div class="tab-panel" id="tab2">
+      <div class="two-col">
+        <div class="t-panel">
+          <h3>📉 Simulá la pérdida de valor</h3>
+          <p class="t-desc">El estado de la batería impacta directamente en el precio de reventa. ¿Cuánto puede caer el tuyo?</p>
+          <div class="fg">
+            <label>Precio de compra — <span id="val-lbl">$18.000 USD</span></label>
+            <input type="range" id="val-sl" min="3000" max="80000" value="18000" step="500">
+            <div class="range-row"><span>$3.000</span><span>$80.000</span></div>
+          </div>
+          <div class="fg">
+            <label>Antigüedad</label>
+            <select id="val-age">
+              <option value="2">1–2 años</option>
+              <option value="4" selected>3–5 años</option>
+              <option value="7">6–8 años</option>
+              <option value="10">9–12 años</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Hábitos de carga</label>
+            <select id="val-charge">
+              <option value="good">Cuidadoso (carga al 20–80%)</option>
+              <option value="avg" selected>Promedio (a veces al 100%)</option>
+              <option value="bad">Agresivo (siempre 100% + carga rápida)</option>
+            </select>
+          </div>
+          <button class="t-cta" onclick="calcValue()">Ver impacto en el precio ⚡</button>
+        </div>
+        <div class="t-result" id="val-out">
+          <div class="t-empty"><div class="t-emoji">📉</div><p>Completá los datos y simulá el impacto</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO STRIP -->
+<div class="photo-strip">
+  <div class="strip-photo reveal">
+    <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=600&auto=format&fit=crop" alt="Carga">
+    <div class="strip-label">Carga inteligente</div>
+  </div>
+  <div class="strip-photo reveal" style="transition-delay:.1s">
+    <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=600&auto=format&fit=crop" alt="Diagnostico">
+    <div class="strip-label">Diagnóstico profesional</div>
+  </div>
+  <div class="strip-photo reveal" style="transition-delay:.2s">
+    <img src="https://images.unsplash.com/photo-1571987502227-9231b837d92a?q=80&w=600&auto=format&fit=crop" alt="Informe">
+    <div class="strip-label">Informe técnico</div>
+  </div>
+</div>
+
+<!-- CARE TIPS -->
+<section class="care" id="cuidados">
+  <div class="reveal">
+    <div class="tag">Guía de cuidados</div>
+    <h2 class="sec-title">Hacé durar tu batería<br>el doble de tiempo</h2>
+    <p class="sec-sub">Pequeños hábitos marcan una diferencia enorme en la vida útil de tu inversión.</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card reveal"><div class="tip-icon i1">🔋</div><div class="tip-body"><h3>Cargá entre 20% y 80%</h3><p>Evitá cargar al 100% y descargar por debajo del 10–15% en el día a día. El rango óptimo alarga la vida de las celdas significativamente.</p></div></div>
+    <div class="tip-card reveal" style="transition-delay:.08s"><div class="tip-icon i2">⚡</div><div class="tip-body"><h3>Usá carga rápida DC con moderación</h3><p>La carga ultra-rápida genera calor y acelera la degradación. Reservala para viajes largos y preferí la carga lenta (AC) en el hogar.</p></div></div>
+    <div class="tip-card reveal" style="transition-delay:.16s"><div class="tip-icon i3">🌡️</div><div class="tip-body"><h3>Evitá el calor extremo</h3><p>El enemigo número uno de una batería es el calor. Estacioná bajo sombra y usá precondicionamiento térmico si tu modelo lo tiene.</p></div></div>
+    <div class="tip-card reveal" style="transition-delay:.24s"><div class="tip-icon i4">🅿️</div><div class="tip-body"><h3>Guardalo cargado al 50% si no lo usás</h3><p>Si el auto va a estar parado semanas o meses, dejalo con un 40–60%. Una batería llena o vacía por mucho tiempo se degrada más rápido.</p></div></div>
+    <div class="tip-card reveal" style="transition-delay:.32s"><div class="tip-icon i5">🚗</div><div class="tip-body"><h3>Usá la regeneración de freno</h3><p>La frenada regenerativa recupera energía y reduce el desgaste mecánico. Ajustá el nivel máximo disponible en tu modelo.</p></div></div>
+    <div class="tip-card reveal" style="transition-delay:.4s"><div class="tip-icon i6">📅</div><div class="tip-body"><h3>Diagnóstico anual preventivo</h3><p>Un chequeo de SOH una vez al año detecta degradación inusual a tiempo, antes de que afecte la autonomía o el valor de reventa.</p></div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="proceso">
+  <div class="tag reveal">Proceso</div>
+  <h2 class="sec-title reveal">3 pasos. Sin complicaciones.</h2>
+  <div class="steps" style="margin-top:2.5rem">
+    <div class="step reveal"><div class="step-num">1</div><div class="step-body"><h3>Agendás tu turno</h3><p>Contactanos por WhatsApp o formulario. Coordinamos fecha, hora y lugar que te quede cómodo en Uruguay.</p></div></div>
+    <div class="step reveal" style="transition-delay:.1s"><div class="step-num">2</div><div class="step-body"><h3>Realizamos el diagnóstico</h3><p>Conectamos el equipo al puerto de diagnóstico. Sin desarmar nada. En 20–40 minutos está completo.</p></div></div>
+    <div class="step reveal" style="transition-delay:.2s"><div class="step-num">3</div><div class="step-body"><h3>Recibís tu informe en PDF</h3><p>SOH, proyección de autonomía, historial y recomendaciones personalizadas entregadas al instante.</p></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contacto">
+  <div class="cta-bg"></div>
+  <div class="cta-ov"></div>
+  <div class="cta-content">
+    <h2 class="reveal">¿Sabés realmente cuánto<br>le queda a tu <span class="glow">batería</span>?</h2>
+    <p class="reveal">Un diagnóstico puede ahorrarte miles de dólares. Agendá hoy.</p>
+    <div class="reveal" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="https://wa.me/598" class="btn-grad">📱 WhatsApp</a>
+      <a href="mailto:info@evcheckuy.com" class="btn-out">✉️ Correo electrónico</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;align-items:center;gap:8px">
+    <svg width="22" height="22" viewBox="0 0 28 28"><polygon points="16,2 8,15 13,15 12,26 20,13 15,13" fill="#00D4FF"/></svg>
+    <span style="font-weight:800;font-size:1rem"><span style="color:#00D4FF">EV</span><span style="color:#fff">CHECK</span></span>
+  </div>
+  <div class="ft-info">Diagnóstico profesional de baterías · Uruguay<br>© 2025 EVCheck UY · Todos los derechos reservados</div>
+  <div class="ft-links">
+    <a href="https://www.instagram.com/evcheckuy/" target="_blank">Instagram</a>
+    <a href="https://wa.me/598">WhatsApp</a>
+    <a href="mailto:info@evcheckuy.com">Email</a>
+  </div>
+</footer>
+
+<script>
+var revObs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(function(el) { revObs.observe(el); });
+
+function animCount(el) {
+  var target = parseInt(el.dataset.target);
+  var suffix = el.dataset.suffix || '+';
+  var current = 0, step = target / 60;
+  var iv = setInterval(function() {
+    current = Math.min(current + step, target);
+    el.textContent = Math.round(current) + suffix;
+    if (current >= target) clearInterval(iv);
+  }, 20);
+}
+var statObs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) { animCount(e.target); statObs.unobserve(e.target); } });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-num').forEach(function(el) { statObs.observe(el); });
+
+function setupRange(slId, lblId, prefix, suf) {
+  var sl = document.getElementById(slId);
+  var lbl = document.getElementById(lblId);
+  function upd() {
+    lbl.textContent = prefix + parseInt(sl.value).toLocaleString('es-UY') + suf;
+    sl.style.setProperty('--pct', ((parseInt(sl.value) - parseInt(sl.min)) / (parseInt(sl.max) - parseInt(sl.min)) * 100).toFixed(0) + '%');
+  }
+  sl.addEventListener('input', upd); upd();
+}
+setupRange('price-sl', 'price-lbl', '$', ' USD');
+setupRange('val-sl', 'val-lbl', '$', ' USD');
+
+function switchTab(i) {
+  document.querySelectorAll('.tab-btn').forEach(function(b, j) { b.classList.toggle('active', i === j); });
+  document.querySelectorAll('.tab-panel').forEach(function(p, j) { p.classList.toggle('active', i === j); });
+}
+
+// TOOL 1: RIESGO ECONOMICO
+function calcRisk() {
+  var price = parseInt(document.getElementById('price-sl').value);
+  var age = parseInt(document.getElementById('risk-age').value);
+  var km = document.getElementById('risk-km').value;
+  var mult = 1;
+  if (age >= 6) mult += 0.2;
+  if (age >= 9) mult += 0.2;
+  if (km === 'mid') mult += 0.1;
+  if (km === 'high') mult += 0.25;
+  var lo  = Math.max(100, Math.round(price * 0.05 * mult / 100) * 100);
+  var mid = Math.max(200, Math.round(price * 0.20 * mult / 100) * 100);
+  var hi  = Math.max(400, Math.round(price * 0.40 * mult / 100) * 100);
+  var pct = Math.round(hi / price * 100);
+  // Barras proporcionales al riesgo real
+  var wLo  = Math.round(lo  / hi * 75);
+  var wMid = Math.round(mid / hi * 82);
+  var wHi  = 90;
+  var out = document.getElementById('risk-out');
+  out.innerHTML =
+    '<div style="margin-bottom:1.2rem">' +
+      '<div style="font-size:.72rem;color:var(--muted);letter-spacing:1px;margin-bottom:.4rem">PODRIAS ESTAR PAGANDO DE MAS</div>' +
+      '<div class="risk-big">$' + lo.toLocaleString('es-UY') + ' – $' + hi.toLocaleString('es-UY') + ' USD</div>' +
+    '</div>' +
+    '<div class="bar-label"><span>Riesgo bajo (5% degradacion)</span><span>–$' + lo.toLocaleString('es-UY') + '</span></div>' +
+    '<div class="bar-bg"><div class="bar-fill bc" style="width:' + wLo + '%"></div></div>' +
+    '<div class="bar-label"><span>Riesgo moderado (20% degradacion)</span><span>–$' + mid.toLocaleString('es-UY') + '</span></div>' +
+    '<div class="bar-bg"><div class="bar-fill bm" style="width:' + wMid + '%"></div></div>' +
+    '<div class="bar-label"><span>Riesgo alto (40% degradacion)</span><span>–$' + hi.toLocaleString('es-UY') + '</span></div>' +
+    '<div class="bar-bg"><div class="bar-fill bh" style="width:' + wHi + '%"></div></div>' +
+    '<div class="result-msg" style="margin-top:1.2rem">Sin un diagnostico, podrias pagar hasta $' + hi.toLocaleString('es-UY') + ' USD de mas. Eso es un ' + pct + '% del precio total. Un diagnostico EVCheck cuesta una fraccion de eso.</div>' +
+    '<button class="t-cta" onclick="document.querySelector(\'.cta\').scrollIntoView({behavior:\'smooth\'})">Conocer el numero exacto — Agendar diagnostico</button>';
+}
+
+// TOOL 2: QUIZ
+var questions = [
+  { q: 'Cuantos años tiene el auto?', opts: [{ t: 'Menos de 2 años', s: 0 }, { t: '3 a 5 años', s: 1 }, { t: '6 a 8 años', s: 2 }, { t: 'Mas de 8 años', s: 3 }] },
+  { q: 'Cuantos kilometros tiene recorridos?', opts: [{ t: 'Menos de 40.000 km', s: 0 }, { t: '40.000 a 80.000 km', s: 1 }, { t: '80.000 a 150.000 km', s: 2 }, { t: 'Mas de 150.000 km', s: 3 }] },
+  { q: 'Con que frecuencia cargas la bateria al 100%?', opts: [{ t: 'Nunca, siempre cuido la carga', s: 0 }, { t: 'Ocasionalmente', s: 1 }, { t: 'Frecuentemente', s: 2 }, { t: 'Siempre', s: 3 }] },
+  { q: 'Lo compraste usado sin historial tecnico?', opts: [{ t: 'No, lo compre 0 km', s: 0 }, { t: 'Si, pero conozco el historial', s: 1 }, { t: 'Si, con historial parcial', s: 2 }, { t: 'Si, sin ningun historial', s: 3 }] },
+  { q: 'Notaste cambios en la autonomia desde que lo compras te?', opts: [{ t: 'No, igual que siempre', s: 0 }, { t: 'Una diferencia minima', s: 1 }, { t: 'Si, noto menos alcance', s: 2 }, { t: 'Si, perdi bastante autonomia', s: 3 }] }
+];
+var qIdx = 0, qScore = 0;
+
+function renderQ() {
+  var q = questions[qIdx];
+  document.getElementById('q-step').textContent = 'Pregunta ' + (qIdx + 1) + ' de ' + questions.length;
+  document.getElementById('q-bar').style.width = ((qIdx + 1) / questions.length * 100) + '%';
+  document.getElementById('q-text').textContent = q.q;
+  var oc = document.getElementById('q-opts'); oc.innerHTML = '';
+  q.opts.forEach(function(o) {
+    var b = document.createElement('button');
+    b.className = 'q-opt'; b.textContent = o.t;
+    b.onclick = function() { answerQ(o.s, b); };
+    oc.appendChild(b);
+  });
+}
+function answerQ(s, btn) {
+  document.querySelectorAll('.q-opt').forEach(function(b) { b.disabled = true; });
+  btn.classList.add('picked'); qScore += s;
+  setTimeout(function() { qIdx++; if (qIdx < questions.length) renderQ(); else showQuizResult(); }, 380);
+}
+function showQuizResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+  var icon, level, sub, msg;
+  if (qScore <= 3) {
+    icon = '✅'; level = 'Diagnostico preventivo';
+    sub = 'Tu auto parece estar en buen estado. Pero la degradacion de bateria es invisible sin equipos especializados.';
+    msg = 'Aunque los indicadores son positivos, un diagnostico anual es la unica forma de confirmar que todo esta bien y mantener el valor de reventa.';
+  } else if (qScore <= 7) {
+    icon = '⚠️'; level = 'Diagnostico recomendado';
+    sub = 'Hay señales que merecen atencion. Algunos factores de riesgo pueden estar afectando tu bateria sin que lo notes todavia.';
+    msg = 'Con ese perfil, existe una probabilidad moderada-alta de degradacion. Un diagnostico ahora puede ahorrarte costos mayores en el futuro.';
+  } else {
+    icon = '🔴'; level = 'Diagnostico urgente';
+    sub = 'Tu auto presenta multiples factores de riesgo. Muy recomendable actuar antes de que la degradacion impacte en la autonomia y el valor.';
+    msg = 'Los datos ingresados indican un perfil de alto desgaste. Sin un diagnostico profesional, no tenes forma de saber cuanto valor esta perdiendo tu auto.';
+  }
+  document.getElementById('qr-icon').textContent = icon;
+  document.getElementById('qr-level').textContent = level;
+  document.getElementById('qr-sub').textContent = sub;
+  document.getElementById('qr-msg').textContent = msg;
+}
+function resetQuiz() {
+  qIdx = 0; qScore = 0;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQ();
+}
+renderQ();
+
+// TOOL 3: PERDIDA DE VALOR
+function calcValue() {
+  var price = parseInt(document.getElementById('val-sl').value);
+  var age = parseInt(document.getElementById('val-age').value);
+  var ch = document.getElementById('val-charge').value;
+  var baseDrop = age * 4;
+  if (ch === 'avg') baseDrop += 5;
+  if (ch === 'bad') baseDrop += 15;
+  var goodPct = Math.max(40, 100 - baseDrop * 0.5);
+  var badPct  = Math.max(20, 100 - baseDrop * 1.8);
+  var goodPrice = Math.round(price * goodPct / 100 / 100) * 100;
+  var badPrice  = Math.round(price * badPct  / 100 / 100) * 100;
+  var diff = goodPrice - badPrice;
+  var out = document.getElementById('val-out');
+  out.innerHTML =
+    '<div class="val-prices">' +
+      '<div class="vp-item"><label>Bateria en buen estado (SOH mayor 85%)</label><div class="vp-num vp-good">$' + goodPrice.toLocaleString('es-UY') + ' USD</div></div>' +
+      '<div class="vp-item" style="text-align:right"><label>Bateria degradada (SOH menor 70%)</label><div class="vp-num vp-bad">$' + badPrice.toLocaleString('es-UY') + ' USD</div></div>' +
+    '</div>' +
+    '<div class="chart-legend"><span style="color:#00D48A">● Buen estado</span><span style="color:#FF8C00">● SOH degradado</span></div>' +
+    '<canvas id="val-chart" style="width:100%;height:90px;display:block;margin-bottom:.4rem"></canvas>' +
+    '<div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)"><span>SOH 100%</span><span>SOH 80%</span><span>SOH 65%</span><span>SOH 50%</span></div>' +
+    '<div class="result-msg" style="margin-top:1rem">Con bateria en buen estado podés recuperar hasta $' + goodPrice.toLocaleString('es-UY') + ' al revender. Con bateria degradada, cae a $' + badPrice.toLocaleString('es-UY') + '. La diferencia de $' + diff.toLocaleString('es-UY') + ' USD es lo que un diagnostico puede proteger.</div>' +
+    '<div class="val-note">El SOH real solo se conoce con un diagnostico profesional</div>' +
+    '<button class="t-cta" onclick="document.querySelector(\'.cta\').scrollIntoView({behavior:\'smooth\'})">Agendar diagnostico — Protege tu inversion</button>';
+  drawChart(goodPct, badPct);
+}
+
+function drawChart(gp, bp) {
+  var c = document.getElementById('val-chart');
+  if (!c) return;
+  c.width = c.offsetWidth || 300; c.height = 90;
+  var ctx = c.getContext('2d');
+  var w = c.width, h = c.height, pad = 6;
+  ctx.clearRect(0, 0, w, h);
+  var steps = 4;
+  var xStep = (w - pad * 2) / (steps - 1);
+  var yRange = h - pad * 2;
+  // Good line: gradual decline
+  var gPts = [gp, gp - 4, gp - 10, gp - 18];
+  // Bad line: steep decline
+  var bPts = [gp - 2, gp - 14, bp + 8, bp];
+  function drawLine(pts, col1, col2) {
+    var grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, col1); grad.addColorStop(1, col2);
+    ctx.beginPath(); ctx.strokeStyle = grad; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+    pts.forEach(function(y, i) {
+      var px = pad + i * xStep;
+      var py = h - pad - (Math.max(0, Math.min(100, y)) / 100) * yRange;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+  drawLine(gPts, '#00D48A', '#00A86B');
+  drawLine(bPts, '#FFB400', '#FF4444');
+}
+</script>
+</body>
+</html>
